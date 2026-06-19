@@ -38,12 +38,19 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Package and push chart
+        id: push
         run: |
           helm package charts/cosign-test
-          helm push cosign-test-${{ steps.chart.outputs.version }}.tgz \
-            oci://registry-1.docker.io/gianlucam76
+          DIGEST=$(helm push cosign-test-${{ steps.chart.outputs.version }}.tgz \
+            oci://registry-1.docker.io/gianlucam76 2>&1 | grep '^Digest:' | awk '{print $2}')
+          echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
 
       - name: Sign chart
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           cosign sign --yes \
-            registry-1.docker.io/gianlucam76/cosign-test:${{ steps.chart.outputs.version }}
+            --registry-username "${DOCKERHUB_USERNAME}" \
+            --registry-password "${DOCKERHUB_TOKEN}" \
+            registry-1.docker.io/gianlucam76/cosign-test@${{ steps.push.outputs.digest }}
