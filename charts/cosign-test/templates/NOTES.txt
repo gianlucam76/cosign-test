@@ -1,0 +1,1 @@
+cosign-test deployed. ConfigMap cosign-test created in namespace {{ .Release.Namespace }}.
