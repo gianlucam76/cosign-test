@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cosign-test
+  namespace: {{ .Release.Namespace }}
+data:
+  verified: "true"

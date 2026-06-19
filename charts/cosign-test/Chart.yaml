@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cosign-test
+description: Minimal chart used for Cosign signature verification testing in Sveltos
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
